@@ -38,6 +38,7 @@
     .bento-anchor:hover { box-shadow:var(--shadow-a); }
     .bento-anchor .cell-label { color:rgba(255,255,255,.64); }
     .bento-anchor .cell-body { color:rgba(255,255,255,.8); }
+    .anchor-pass { font-size:13px; font-weight:500; color:rgba(255,255,255,.78); margin-top:6px; letter-spacing:.02em; }
     .icon-tile { width:48px; height:48px; border-radius:16px; background:rgba(255,255,255,.12); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
     .cell-label { font-size:12px; font-weight:500; line-height:1.4; letter-spacing:.02em; text-transform:uppercase; color:var(--muted); }
     .cell-heading { font-size:24px; font-weight:600; line-height:1.25; letter-spacing:-.01em; }
@@ -64,6 +65,10 @@
     .btn-sm { min-height:34px; padding:6px 12px; font-size:12px; }
     .btn-full { width:100%; }
     .btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+    .mode-switch { display:grid; grid-template-columns:1fr 1fr; gap:6px; background:var(--snow); border:1px solid var(--border); padding:4px; border-radius:12px; }
+    .mode-btn { height:34px; border:none; background:transparent; border-radius:8px; font-family:inherit; font-size:13px; font-weight:500; color:var(--muted); cursor:pointer; transition:all 150ms ease; }
+    .mode-btn.active { background:var(--card); color:var(--ink); box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .mode-btn.active-block { background:var(--tangerine); color:#fff; }
     .cal-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .cal-nav { display:flex; gap:8px; }
     .cal-weekdays,.cal-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
@@ -75,6 +80,8 @@
     .cal-day.rank-1 { background:var(--ink); color:#fff; }
     .cal-day.rank-2 { background:var(--sky); color:#fff; }
     .cal-day.rank-3 { background:#93c5fd; color:var(--ink); }
+    .cal-day.blocked-self { background:var(--tangerine); color:#fff; }
+    .cal-day.blocked-other { background:rgba(249,115,22,.12); color:var(--tangerine); border-color:rgba(249,115,22,.28); text-decoration:line-through; }
     .rank-badge { position:absolute; top:4px; right:5px; font-size:10px; font-weight:700; line-height:1; }
     .selection-stack { display:flex; flex-direction:column; gap:8px; }
     .selection-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; background:var(--snow); border:1px solid var(--border); border-radius:12px; font-size:14px; }
@@ -83,20 +90,25 @@
     .rank-dot.r1 { background:var(--ink); color:#fff; }
     .rank-dot.r2 { background:var(--sky); color:#fff; }
     .rank-dot.r3 { background:#93c5fd; color:var(--ink); }
+    .rank-dot.rb { background:var(--tangerine); color:#fff; }
     .selection-actions { display:flex; gap:6px; flex-shrink:0; }
     .text-btn { background:none; border:none; font-family:inherit; font-size:12px; font-weight:500; color:var(--muted); cursor:pointer; padding:4px 6px; border-radius:6px; }
     .text-btn:hover { color:var(--ink); background:rgba(24,24,27,.05); }
-    .text-btn.danger:hover { color:var(--tangerine); }
-    .results-scroll { display:flex; flex-direction:column; gap:12px; overflow-y:auto; max-height:360px; padding-right:2px; }
+    .text-btn.danger { color:var(--tangerine); }
+    .text-btn.danger:hover { background:rgba(249,115,22,.1); }
+    .results-scroll { display:flex; flex-direction:column; gap:12px; overflow-y:auto; max-height:380px; padding-right:2px; }
     .result-row { padding:14px; border:1px solid var(--border); background:var(--snow); border-radius:12px; display:flex; flex-direction:column; gap:8px; }
     .result-row.best { border-color:var(--sky); background:rgba(59,130,246,.04); }
+    .result-row.conflict { border-color:rgba(249,115,22,.35); background:rgba(249,115,22,.04); }
     .result-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
     .result-date { font-size:14px; font-weight:600; }
     .result-score { font-size:12px; font-weight:600; color:var(--sky); }
+    .result-conflict { font-size:12px; font-weight:500; color:var(--tangerine); }
     .result-voters { font-size:12px; color:var(--muted); }
-    .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .divider { border-top:1px solid var(--border); padding-top:12px; margin-top:4px; }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
     .notice { font-size:12px; font-weight:500; color:var(--tangerine); min-height:18px; }
-    .toast { position:fixed; bottom:calc(24px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 20px; border-radius:999px; font-size:14px; font-weight:500; opacity:0; pointer-events:none; transition:opacity 200ms ease; z-index:100; box-shadow:var(--shadow-h); }
+    .toast { position:fixed; bottom:calc(24px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 20px; border-radius:999px; font-size:14px; font-weight:500; opacity:0; pointer-events:none; transition:opacity 200ms ease; z-index:100; box-shadow:var(--shadow-h); max-width:90vw; text-align:center; }
     .toast.show { opacity:1; }
     .hidden { display:none !important; }
     @media (max-width:1024px) { .bento-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
@@ -171,7 +183,7 @@
           <div><div class="cell-label">ALIGN</div><h2 class="cell-heading" style="margin-top:6px;">快速對齊聚會日期</h2></div>
           <div class="icon-tile" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></div>
         </div>
-        <p class="cell-body">免註冊登入。直接於月曆點選單日或連續多日，依意願排序並自動即時同步計分。</p>
+        <p class="cell-body">免註冊登入。支援單日或連續多日、意願排名及排除日期，即時同步計算最佳日子。</p>
       </section>
 
       <section class="bento-cell span-1x1">
@@ -181,9 +193,9 @@
       </section>
 
       <section class="bento-cell span-1x1">
-        <div class="cell-label">多人同步</div>
-        <div class="cell-title-lg" id="modeBadgeTitle">雲端同步</div>
-        <p class="cell-body" id="modeBadgeDesc">已連接 Firestore，親友投票即時跨裝置同步。</p>
+        <div class="cell-label">進階排除</div>
+        <div class="cell-title-lg">自動避開衝突</div>
+        <p class="cell-body">標記排除日期後，同伴將自動避開該日選擇。</p>
       </section>
     </main>
 
@@ -207,6 +219,10 @@
       <section class="bento-cell span-2x2">
         <div class="form-stack">
           <div class="field"><label for="voterName">你的名稱（必填）</label><input type="text" id="voterName" placeholder="請輸入稱呼"></div>
+          <div class="mode-switch">
+            <button type="button" class="mode-btn active" id="modePick">可約日期（最多 3 個）</button>
+            <button type="button" class="mode-btn" id="modeBlock">排除日期（進階）</button>
+          </div>
           <div class="cal-bar">
             <div class="cell-title-lg" id="calMonthLabel"></div>
             <div class="cal-nav"><button type="button" class="btn btn-outline btn-sm" id="btnPrevMonth">上月</button><button type="button" class="btn btn-outline btn-sm" id="btnNextMonth">下月</button></div>
@@ -220,11 +236,15 @@
 
       <section class="bento-cell bento-anchor span-2x1">
         <div class="cell-header-row">
-          <div><div class="cell-label" id="eventDurationDisplay">單日活動</div><h1 class="cell-heading" id="eventTitleDisplay" style="margin-top:4px;"></h1></div>
+          <div>
+            <div class="cell-label" id="eventDurationDisplay">單日活動</div>
+            <h1 class="cell-heading" id="eventTitleDisplay" style="margin-top:4px;"></h1>
+            <div class="anchor-pass" id="eventPassDisplay"></div>
+          </div>
           <div class="icon-tile" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></div>
         </div>
         <div class="cell-header-row" style="align-items:flex-end;">
-          <p class="cell-body" id="eventNoteDisplay">請於左側月曆點選有空日期。</p>
+          <p class="cell-body" id="eventNoteDisplay">請於左側月曆點選可約日期或排除日期。</p>
           <button type="button" class="btn btn-inverted btn-sm" id="btnCopyQuick">複製邀請</button>
         </div>
       </section>
@@ -233,23 +253,42 @@
       <section class="bento-cell span-1x1"><div class="cell-label">目前首選</div><div class="figure-ink" id="statBestDate">尚無資料</div><p class="cell-body" id="statBestSub">等待投票統計。</p></section>
 
       <section class="bento-cell span-2x1">
-        <div class="cell-header-row"><div class="cell-label">意願排名（最多 3 個）</div><span class="cell-label" style="color:var(--sky);">3 · 2 · 1 分</span></div>
+        <div class="cell-header-row"><div class="cell-label">已選意願與排除日期</div><span class="cell-label" style="color:var(--sky);">3 · 2 · 1 分</span></div>
         <div class="selection-stack" id="selectionItems"><p class="cell-body">請於上方月曆點選日期。</p></div>
         <div><button type="button" class="btn btn-primary btn-full" id="btnSubmitVote">提交意願</button><div class="notice" id="voteNotice" role="alert" style="margin-top:8px;"></div></div>
       </section>
 
       <section class="bento-cell span-2x2">
-        <div><div class="cell-label">統計結果</div><h2 class="cell-heading" style="margin-top:4px;">日期排名與匯出</h2></div>
-        <div class="results-scroll" id="resultsList"><p class="cell-body">尚未有投票紀錄。</p></div>
+        <div><div class="cell-label">統計結果與名單</div><h2 class="cell-heading" style="margin-top:4px;">日期排名、排除與匯出</h2></div>
+        <div class="results-scroll">
+          <div id="resultsList"><p class="cell-body">尚未有投票紀錄。</p></div>
+          <div class="divider">
+            <div class="cell-label" style="margin-bottom:8px;">已排除日期（不可選擇）</div>
+            <div id="blockedSummary"><p class="cell-body">目前無排除日期。</p></div>
+          </div>
+          <div class="divider">
+            <div class="cell-label" style="margin-bottom:8px;">參與者名單</div>
+            <div id="participantsList"><p class="cell-body">尚未有參與者。</p></div>
+          </div>
+        </div>
       </section>
 
       <section class="bento-cell span-2x1">
-        <div class="cell-label">邀請與管理</div>
+        <div class="cell-header-row">
+          <div class="cell-label">邀請與發起人管理</div>
+          <span class="cell-label" id="hostBadge" style="color:var(--tangerine);"></span>
+        </div>
         <div class="form-row">
           <div class="field"><label for="shareUrl">活動連結</label><input type="text" id="shareUrl" readonly></div>
-          <div class="field"><label for="sharePass">房間密碼</label><input type="text" id="sharePass" readonly></div>
+          <div class="field" id="hostDurationBox">
+            <label for="editDuration">更改活動天數</label>
+            <select id="editDuration"><option value="1">1 日</option><option value="2">連續 2 日</option><option value="3">連續 3 日</option><option value="4">連續 4 日</option><option value="5">連續 5 日</option></select>
+          </div>
         </div>
-        <div class="btn-row"><button type="button" class="btn btn-primary btn-sm" id="btnCopyInvite">複製邀請訊息</button><button type="button" class="btn btn-outline btn-sm" id="btnNewEvent">建立新活動</button></div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" id="btnCopyInvite">複製邀請訊息</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnNewEvent">建立新活動</button>
+        </div>
       </section>
     </main>
   </div>
@@ -267,12 +306,15 @@
       measurementId: "G-EFT49L15BK"
     };
     var MAX_PICKS = 3, WEIGHTS = [3, 2, 1];
-    var db = null, fb = null, currentEvent = null, currentVotes = [], currentMonthOffset = 0, selectedDates = [], unsubscribeVotes = null;
+    var db = null, fb = null, currentEvent = null, currentVotes = [];
+    var currentMonthOffset = 0, selectedDates = [], blockedDates = [], calMode = 'pick';
+    var unsubscribeVotes = null, unsubscribeEvent = null;
 
     function getEl(id) { return document.getElementById(id); }
     function pad2(n) { return String(n).padStart(2, '0'); }
+    function isHost() { return currentEvent && localStorage.getItem('align_host_' + currentEvent.id) === '1'; }
     function withTimeout(p, ms) {
-      return Promise.race([p, new Promise(function(_, rej) { setTimeout(function() { rej(new Error('連線逾時，請確認已建立 Firestore 資料庫')); }, ms || 8000); })]);
+      return Promise.race([p, new Promise(function(_, rej) { setTimeout(function() { rej(new Error('連線逾時，請檢查 Firestore 設定')); }, ms || 8000); })]);
     }
     async function ensureFirebase() {
       if (db && fb) return;
@@ -285,10 +327,11 @@
       fb = mods[1];
     }
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-    function showToast(m) { var e = getEl('toast'); e.textContent = m; e.classList.add('show'); setTimeout(function() { e.classList.remove('show'); }, 2200); }
+    function showToast(m) { var e = getEl('toast'); e.textContent = m; e.classList.add('show'); setTimeout(function() { e.classList.remove('show'); }, 2400); }
     function formatDate(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
     function addDays(s, n) { var p = s.split('-').map(Number); var dt = new Date(p[0], p[1] - 1, p[2] + n); return formatDate(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()); }
     function formatRangeLabel(s, dur) { return dur <= 1 ? s : s + ' 至 ' + addDays(s, dur - 1); }
+
     function populateMonthSelect() {
       var sel = getEl('evMonth'); sel.innerHTML = '';
       var now = new Date();
@@ -300,12 +343,35 @@
         sel.appendChild(opt);
       }
     }
-    function stopVoteListener() { if (typeof unsubscribeVotes === 'function') { unsubscribeVotes(); unsubscribeVotes = null; } }
+    function stopListeners() {
+      if (typeof unsubscribeVotes === 'function') { unsubscribeVotes(); unsubscribeVotes = null; }
+      if (typeof unsubscribeEvent === 'function') { unsubscribeEvent(); unsubscribeEvent = null; }
+    }
     function showView(id) { ['viewCreate', 'viewAuth', 'viewEvent'].forEach(function(v) { getEl(v).classList.toggle('hidden', v !== id); }); }
+
+    function getAllBlockedMap() {
+      var map = {};
+      currentVotes.forEach(function(v) {
+        (v.blocked || []).forEach(function(ds) {
+          if (!map[ds]) map[ds] = [];
+          if (map[ds].indexOf(v.name) === -1) map[ds].push(v.name);
+        });
+      });
+      return map;
+    }
+
+    function findRangeConflict(startStr, dur, blockedMap) {
+      for (var i = 0; i < dur; i++) {
+        var d = addDays(startStr, i);
+        if (blockedMap[d] && blockedMap[d].length) return { date: d, names: blockedMap[d] };
+      }
+      return null;
+    }
 
     async function saveEventRecord(ev) {
       await ensureFirebase();
       await withTimeout(fb.setDoc(fb.doc(db, 'events', ev.id), ev), 8000);
+      localStorage.setItem('align_host_' + ev.id, '1');
       history.replaceState(null, '', '#id=' + ev.id);
     }
     async function loadEventFromHash() {
@@ -315,18 +381,38 @@
       if (!snap.exists()) { showToast('找不到此活動'); return null; }
       return snap.data();
     }
-    function startVoteSync(eid) {
-      stopVoteListener();
+    function startSync(eid) {
+      stopListeners();
       if (!db || !fb) return;
+      unsubscribeEvent = fb.onSnapshot(fb.doc(db, 'events', eid), function(snap) {
+        if (snap.exists()) {
+          currentEvent = snap.data();
+          updateEventHeader();
+          renderCalendar();
+          renderSelectionList();
+          renderResults();
+        }
+      });
       unsubscribeVotes = fb.onSnapshot(fb.collection(db, 'events', eid, 'votes'), function(snap) {
-        currentVotes = snap.docs.map(function(d) { return d.data(); });
+        currentVotes = snap.docs.map(function(d) {
+          var data = d.data();
+          data._id = d.id;
+          return data;
+        });
+        renderCalendar();
         renderResults();
       }, function(err) { showToast('同步失敗（' + (err.code || '權限不足') + '）'); });
     }
-    async function saveVoteRecord(eid, name, picks) {
+    async function saveVoteRecord(eid, name, picks, blocked) {
       await ensureFirebase();
       var vid = 'v_' + encodeURIComponent(name.toLowerCase());
-      await withTimeout(fb.setDoc(fb.doc(db, 'events', eid, 'votes', vid), { name: name, picks: picks.slice(), updatedAt: Date.now() }), 8000);
+      await withTimeout(fb.setDoc(fb.doc(db, 'events', eid, 'votes', vid), {
+        name: name, picks: picks.slice(), blocked: blocked.slice(), updatedAt: Date.now()
+      }), 8000);
+    }
+    async function deleteVoteRecord(eid, docId) {
+      await ensureFirebase();
+      await withTimeout(fb.deleteDoc(fb.doc(db, 'events', eid, 'votes', docId)), 8000);
     }
 
     getEl('btnCreate').addEventListener('click', async function() {
@@ -361,15 +447,45 @@
     });
     getEl('authPassword').addEventListener('keydown', function(e) { if (e.key === 'Enter') getEl('btnUnlock').click(); });
 
-    function openEventView() {
-      currentMonthOffset = 0; selectedDates = [];
+    function updateEventHeader() {
       getEl('eventTitleDisplay').textContent = currentEvent.title;
+      getEl('eventPassDisplay').textContent = '密碼：' + currentEvent.password;
       getEl('eventDurationDisplay').textContent = currentEvent.duration > 1 ? '連續 ' + currentEvent.duration + ' 日' : '單日活動';
-      getEl('eventNoteDisplay').textContent = currentEvent.note || '請於左側月曆點選有空日期。';
-      getEl('shareUrl').value = location.href; getEl('sharePass').value = currentEvent.password;
-      getEl('voteNotice').textContent = '';
-      renderCalendar(); renderSelectionList(); startVoteSync(currentEvent.id); showView('viewEvent');
+      getEl('eventNoteDisplay').textContent = currentEvent.note || '請於左側月曆點選可約日期或排除日期。';
+      getEl('shareUrl').value = location.href;
+      getEl('editDuration').value = String(currentEvent.duration);
+      var host = isHost();
+      getEl('hostBadge').textContent = host ? '發起人模式' : '';
+      getEl('hostDurationBox').classList.toggle('hidden', !host);
     }
+
+    function openEventView() {
+      currentMonthOffset = 0; selectedDates = []; blockedDates = []; calMode = 'pick';
+      updateModeButtons();
+      updateEventHeader();
+      getEl('voteNotice').textContent = '';
+      renderCalendar(); renderSelectionList(); startSync(currentEvent.id); showView('viewEvent');
+    }
+
+    function updateModeButtons() {
+      getEl('modePick').className = 'mode-btn' + (calMode === 'pick' ? ' active' : '');
+      getEl('modeBlock').className = 'mode-btn' + (calMode === 'block' ? ' active-block' : '');
+    }
+    getEl('modePick').addEventListener('click', function() { calMode = 'pick'; updateModeButtons(); });
+    getEl('modeBlock').addEventListener('click', function() { calMode = 'block'; updateModeButtons(); });
+
+    getEl('editDuration').addEventListener('change', async function() {
+      if (!isHost()) return;
+      var newDur = Number(getEl('editDuration').value);
+      try {
+        await ensureFirebase();
+        await withTimeout(fb.updateDoc(fb.doc(db, 'events', currentEvent.id), { duration: newDur }), 8000);
+        showToast('已更新活動天數為 ' + newDur + ' 日');
+      } catch (err) {
+        showToast('更新失敗：請確認 Firestore 規則已允許 update');
+        getEl('editDuration').value = String(currentEvent.duration);
+      }
+    });
 
     function renderCalendar() {
       var p = currentEvent.startMonth.split('-').map(Number);
@@ -381,37 +497,67 @@
       var firstDay = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
       var rangeSet = {};
       selectedDates.forEach(function(s) { for (var i = 0; i < currentEvent.duration; i++) rangeSet[addDays(s, i)] = true; });
+      var blockedMap = getAllBlockedMap();
       var grid = getEl('calGrid'); grid.innerHTML = '';
       for (var e = 0; e < firstDay; e++) { var em = document.createElement('div'); em.className = 'cal-day empty'; grid.appendChild(em); }
       for (var d = 1; d <= days; d++) {
         (function(dayNum) {
           var ds = formatDate(y, m, dayNum), c = document.createElement('button');
           c.type = 'button'; c.className = 'cal-day'; c.textContent = String(dayNum); c.setAttribute('aria-label', ds);
+          var isSelfBlocked = blockedDates.indexOf(ds) !== -1;
+          var otherBlocked = blockedMap[ds] && blockedMap[ds].length > 0;
           var r = selectedDates.indexOf(ds);
-          if (r !== -1) { c.classList.add('rank-' + (r + 1)); var b = document.createElement('span'); b.className = 'rank-badge'; b.textContent = String(r + 1); c.appendChild(b); }
+          if (isSelfBlocked) { c.classList.add('blocked-self'); }
+          else if (otherBlocked) { c.classList.add('blocked-other'); c.title = '已排除：' + blockedMap[ds].join('、'); }
+          else if (r !== -1) { c.classList.add('rank-' + (r + 1)); var b = document.createElement('span'); b.className = 'rank-badge'; b.textContent = String(r + 1); c.appendChild(b); }
           else if (rangeSet[ds]) { c.classList.add('in-range'); }
-          c.addEventListener('click', function() { toggleDate(ds); });
+          c.addEventListener('click', function() { handleDateClick(ds); });
           grid.appendChild(c);
         })(d);
       }
     }
 
-    function toggleDate(ds) {
+    function handleDateClick(ds) {
+      if (calMode === 'block') {
+        var bIdx = blockedDates.indexOf(ds);
+        if (bIdx !== -1) { blockedDates.splice(bIdx, 1); }
+        else {
+          blockedDates.push(ds);
+          selectedDates = selectedDates.filter(function(s) {
+            for (var i = 0; i < currentEvent.duration; i++) { if (addDays(s, i) === ds) return false; }
+            return true;
+          });
+        }
+        renderCalendar(); renderSelectionList(); return;
+      }
       var idx = selectedDates.indexOf(ds);
-      if (idx !== -1) selectedDates.splice(idx, 1);
-      else { if (selectedDates.length >= MAX_PICKS) { showToast('最多可選 ' + MAX_PICKS + ' 個志願'); return; } selectedDates.push(ds); }
+      if (idx !== -1) { selectedDates.splice(idx, 1); renderCalendar(); renderSelectionList(); return; }
+      var blockedMap = getAllBlockedMap();
+      blockedDates.forEach(function(bd) { if (!blockedMap[bd]) blockedMap[bd] = ['你']; });
+      var conflict = findRangeConflict(ds, currentEvent.duration, blockedMap);
+      if (conflict) {
+        showToast('無法選擇：' + conflict.date + ' 已被 ' + conflict.names.join('、') + ' 排除');
+        return;
+      }
+      if (selectedDates.length >= MAX_PICKS) { showToast('最多可選 ' + MAX_PICKS + ' 個志願'); return; }
+      selectedDates.push(ds);
       renderCalendar(); renderSelectionList();
     }
 
     function renderSelectionList() {
       var box = getEl('selectionItems');
-      if (!selectedDates.length) { box.innerHTML = '<p class="cell-body">請於上方月曆點選日期。</p>'; return; }
+      if (!selectedDates.length && !blockedDates.length) { box.innerHTML = '<p class="cell-body">請於上方月曆點選日期。</p>'; return; }
       box.innerHTML = '';
       selectedDates.forEach(function(ds, idx) {
         var el = document.createElement('div'); el.className = 'selection-item';
         var up = idx > 0 ? '<button type="button" class="text-btn" data-move="' + idx + '" data-dir="-1">上移</button>' : '';
         var dn = idx < selectedDates.length - 1 ? '<button type="button" class="text-btn" data-move="' + idx + '" data-dir="1">下移</button>' : '';
         el.innerHTML = '<div class="selection-left"><span class="rank-dot r' + (idx + 1) + '">' + (idx + 1) + '</span><span>' + escapeHtml(formatRangeLabel(ds, currentEvent.duration)) + '</span></div><div class="selection-actions">' + up + dn + '<button type="button" class="text-btn danger" data-remove="' + idx + '">移除</button></div>';
+        box.appendChild(el);
+      });
+      blockedDates.forEach(function(ds, idx) {
+        var el = document.createElement('div'); el.className = 'selection-item';
+        el.innerHTML = '<div class="selection-left"><span class="rank-dot rb">×</span><span>排除：' + escapeHtml(ds) + '</span></div><div class="selection-actions"><button type="button" class="text-btn danger" data-unblock="' + idx + '">取消</button></div>';
         box.appendChild(el);
       });
       box.querySelectorAll('[data-move]').forEach(function(b) {
@@ -424,6 +570,9 @@
       box.querySelectorAll('[data-remove]').forEach(function(b) {
         b.addEventListener('click', function() { selectedDates.splice(Number(b.dataset.remove), 1); renderCalendar(); renderSelectionList(); });
       });
+      box.querySelectorAll('[data-unblock]').forEach(function(b) {
+        b.addEventListener('click', function() { blockedDates.splice(Number(b.dataset.unblock), 1); renderCalendar(); renderSelectionList(); });
+      });
     }
 
     getEl('btnPrevMonth').addEventListener('click', function() { if (currentMonthOffset > 0) { currentMonthOffset--; renderCalendar(); } });
@@ -432,16 +581,17 @@
     getEl('btnSubmitVote').addEventListener('click', async function() {
       var name = getEl('voterName').value.trim();
       if (!name) { getEl('voteNotice').textContent = '請先輸入你的名稱'; return; }
-      if (!selectedDates.length) { getEl('voteNotice').textContent = '請至少選擇 1 個日期'; return; }
+      if (!selectedDates.length && !blockedDates.length) { getEl('voteNotice').textContent = '請至少選擇 1 個可約日期或排除日期'; return; }
       getEl('voteNotice').textContent = '';
       var btn = getEl('btnSubmitVote'); btn.disabled = true; btn.textContent = '提交中...';
-      try { await saveVoteRecord(currentEvent.id, name, selectedDates); showToast('已同步提交意願'); }
+      try { await saveVoteRecord(currentEvent.id, name, selectedDates, blockedDates); showToast('已同步提交'); }
       catch (err) { getEl('voteNotice').textContent = '提交失敗：' + (err.code || err.message); }
       finally { btn.disabled = false; btn.textContent = '提交意願'; }
     });
 
     function renderResults() {
       getEl('statParticipants').textContent = String(currentVotes.length);
+      var blockedMap = getAllBlockedMap();
       var map = {};
       currentVotes.forEach(function(v) {
         (v.picks || []).forEach(function(ds, idx) {
@@ -450,19 +600,63 @@
           map[ds].voters.push(v.name + ' (' + (idx + 1) + ')');
         });
       });
-      var ranked = Object.keys(map).map(function(k) { return map[k]; }).sort(function(a, b) { return b.score !== a.score ? b.score - a.score : b.voters.length - a.voters.length; });
-      if (ranked.length) { getEl('statBestDate').textContent = ranked[0].date; getEl('statBestSub').textContent = ranked[0].score + ' 分 · ' + ranked[0].voters.length + ' 人可出席'; }
-      else { getEl('statBestDate').textContent = '尚無資料'; getEl('statBestSub').textContent = '等待投票統計。'; }
-      var list = getEl('resultsList');
-      if (!ranked.length) { list.innerHTML = '<p class="cell-body">尚未有投票紀錄。</p>'; return; }
-      list.innerHTML = '';
-      ranked.forEach(function(it, idx) {
-        var d = document.createElement('div'); d.className = 'result-row' + (idx === 0 ? ' best' : '');
-        d.innerHTML = '<div class="result-top"><span class="result-date">' + escapeHtml(formatRangeLabel(it.date, currentEvent.duration)) + '</span><span class="result-score">' + it.score + ' 分 · ' + it.voters.length + ' 人</span></div><div class="result-voters">' + escapeHtml(it.voters.join('、')) + '</div><div class="btn-row"><button type="button" class="btn btn-outline btn-sm" data-gcal="' + escapeHtml(it.date) + '">Google 日曆</button><button type="button" class="btn btn-outline btn-sm" data-ics="' + escapeHtml(it.date) + '">下載 .ics</button></div>';
-        list.appendChild(d);
+      var ranked = Object.keys(map).map(function(k) {
+        var it = map[k];
+        it.conflict = findRangeConflict(it.date, currentEvent.duration, blockedMap);
+        return it;
+      }).sort(function(a, b) {
+        if (Boolean(a.conflict) !== Boolean(b.conflict)) return a.conflict ? 1 : -1;
+        return b.score !== a.score ? b.score - a.score : b.voters.length - a.voters.length;
       });
-      list.querySelectorAll('[data-gcal]').forEach(function(b) { b.addEventListener('click', function() { openGoogleCalendar(b.dataset.gcal); }); });
-      list.querySelectorAll('[data-ics]').forEach(function(b) { b.addEventListener('click', function() { downloadICS(b.dataset.ics); }); });
+
+      var validBest = ranked.find(function(x) { return !x.conflict; });
+      if (validBest) { getEl('statBestDate').textContent = validBest.date; getEl('statBestSub').textContent = validBest.score + ' 分 · ' + validBest.voters.length + ' 人可出席'; }
+      else { getEl('statBestDate').textContent = '尚無資料'; getEl('statBestSub').textContent = ranked.length ? '目前候選日期均有排除衝突。' : '等待投票統計。'; }
+
+      var list = getEl('resultsList');
+      if (!ranked.length) { list.innerHTML = '<p class="cell-body">尚未有投票紀錄。</p>'; }
+      else {
+        list.innerHTML = '';
+        ranked.forEach(function(it, idx) {
+          var d = document.createElement('div');
+          d.className = 'result-row' + (it.conflict ? ' conflict' : (idx === 0 ? ' best' : ''));
+          var confHtml = it.conflict ? '<div class="result-conflict">衝突：' + escapeHtml(it.conflict.date) + ' 已被 ' + escapeHtml(it.conflict.names.join('、')) + ' 排除</div>' : '';
+          d.innerHTML = '<div class="result-top"><span class="result-date">' + escapeHtml(formatRangeLabel(it.date, currentEvent.duration)) + '</span><span class="result-score">' + it.score + ' 分 · ' + it.voters.length + ' 人</span></div>' + confHtml + '<div class="result-voters">' + escapeHtml(it.voters.join('、')) + '</div><div class="btn-row"><button type="button" class="btn btn-outline btn-sm" data-gcal="' + escapeHtml(it.date) + '">Google 日曆</button><button type="button" class="btn btn-outline btn-sm" data-ics="' + escapeHtml(it.date) + '">下載 .ics</button></div>';
+          list.appendChild(d);
+        });
+        list.querySelectorAll('[data-gcal]').forEach(function(b) { b.addEventListener('click', function() { openGoogleCalendar(b.dataset.gcal); }); });
+        list.querySelectorAll('[data-ics]').forEach(function(b) { b.addEventListener('click', function() { downloadICS(b.dataset.ics); }); });
+      }
+
+      var bKeys = Object.keys(blockedMap).sort();
+      var bBox = getEl('blockedSummary');
+      if (!bKeys.length) { bBox.innerHTML = '<p class="cell-body">目前無排除日期。</p>'; }
+      else {
+        bBox.innerHTML = '';
+        bKeys.forEach(function(ds) {
+          var row = document.createElement('div'); row.className = 'selection-item'; row.style.marginBottom = '6px';
+          row.innerHTML = '<span>' + escapeHtml(ds) + '</span><span class="result-voters">' + escapeHtml(blockedMap[ds].join('、')) + '</span>';
+          bBox.appendChild(row);
+        });
+      }
+
+      var pBox = getEl('participantsList'), host = isHost();
+      if (!currentVotes.length) { pBox.innerHTML = '<p class="cell-body">尚未有參與者。</p>'; }
+      else {
+        pBox.innerHTML = '';
+        currentVotes.forEach(function(v) {
+          var row = document.createElement('div'); row.className = 'selection-item'; row.style.marginBottom = '6px';
+          var delBtn = host ? '<button type="button" class="text-btn danger" data-del="' + escapeHtml(v._id) + '">刪除</button>' : '';
+          row.innerHTML = '<span>' + escapeHtml(v.name) + '（可約 ' + (v.picks ? v.picks.length : 0) + ' · 排除 ' + (v.blocked ? v.blocked.length : 0) + '）</span>' + delBtn;
+          pBox.appendChild(row);
+        });
+        pBox.querySelectorAll('[data-del]').forEach(function(b) {
+          b.addEventListener('click', async function() {
+            try { await deleteVoteRecord(currentEvent.id, b.dataset.del); showToast('已刪除投票紀錄'); }
+            catch (err) { showToast('刪除失敗：' + (err.code || err.message)); }
+          });
+        });
+      }
     }
 
     function openGoogleCalendar(s) {
@@ -479,7 +673,7 @@
     }
     getEl('btnCopyInvite').addEventListener('click', copyInvite);
     getEl('btnCopyQuick').addEventListener('click', copyInvite);
-    function resetToHome() { stopVoteListener(); history.replaceState(null, '', location.pathname); currentEvent = null; currentVotes = []; showView('viewCreate'); }
+    function resetToHome() { stopListeners(); history.replaceState(null, '', location.pathname); currentEvent = null; currentVotes = []; showView('viewCreate'); }
     getEl('btnNewEvent').addEventListener('click', resetToHome);
     getEl('btnAuthNew').addEventListener('click', resetToHome);
     getEl('brandHome').addEventListener('click', resetToHome);
