@@ -876,4 +876,321 @@
         <p class="cell-body" id="statBestSub">等待投票統計。</p>
       </section>
 
-  
+      <section class="bento-cell span-2x1">
+        <div class="cell-header-row">
+          <div class="cell-label">意願排名（最多 3 個）</div>
+          <span class="cell-label" style="color: var(--color-sky);">3 · 2 · 1 分</span>
+        </div>
+
+        <div class="selection-stack" id="selectionItems">
+          <p class="cell-body">請於上方月曆點選日期。</p>
+        </div>
+
+        <div>
+          <button type="button" class="btn btn-primary btn-full" id="btnSubmitVote">提交意願</button>
+          <div class="notice" id="voteNotice" role="alert" style="margin-top: 8px;"></div>
+        </div>
+      </section>
+
+      <section class="bento-cell span-2x2">
+        <div>
+          <div class="cell-label">統計結果</div>
+          <h2 class="cell-heading" style="margin-top: 4px;">日期排名與匯出</h2>
+        </div>
+
+        <div class="results-scroll" id="resultsList">
+          <p class="cell-body">尚未有投票紀錄。</p>
+        </div>
+      </section>
+
+      <section class="bento-cell span-2x1">
+        <div class="cell-label">邀請與管理</div>
+        <div class="form-row">
+          <div class="field">
+            <label for="shareUrl">活動連結</label>
+            <input type="text" id="shareUrl" readonly>
+          </div>
+          <div class="field">
+            <label for="sharePass">房間密碼</label>
+            <input type="text" id="sharePass" readonly>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" class="btn btn-primary btn-sm" id="btnCopyInvite">複製邀請訊息</button>
+          <button type="button" class="btn btn-outline btn-sm" id="btnNewEvent">建立新活動</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBDAYPhnxyX4MyyZPR4B6gPKoshpK2vNyo",
+      authDomain: "align-c97d3.firebaseapp.com",
+      projectId: "align-c97d3",
+      storageBucket: "align-c97d3.firebasestorage.app",
+      messagingSenderId: "187567077857",
+      appId: "1:187567077857:web:ced1a007084d8c8df7faa0",
+      measurementId: "G-EFT49L15BK"
+    };
+
+    const MAX_PICKS = 3;
+    const WEIGHTS = [3, 2, 1];
+
+    let db = null;
+    let fb = null;
+    let currentEvent = null;
+    let currentVotes = [];
+    let currentMonthOffset = 0;
+    let selectedDates = [];
+    let unsubscribeVotes = null;
+
+    const \$ = id => document.getElementById(id);
+
+    function withTimeout(promise, ms = 8000) {
+      return Promise.race([
+        promise,
+        new Promise((_, reject) =>
+          setTimeout(() => reject(new Error('連線逾時，請確認已於 Firebase 建立 Firestore 資料庫')), ms)
+        )
+      ]);
+    }
+
+    async function ensureFirebase() {
+      if (db && fb) return;
+      const [appMod, fsMod] = await withTimeout(
+        Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js")
+        ]),
+        8000
+      );
+      const app = appMod.initializeApp(firebaseConfig);
+      db = fsMod.getFirestore(app);
+      fb = fsMod;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function formatDate(y, m, d) {
+      return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+    }
+
+    function addDays(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d + days);
+      return formatDate(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+    }
+
+    function formatRangeLabel(startStr, duration) {
+      if (duration <= 1) return startStr;
+      return `${startStr} 至 ${addDays(startStr, duration - 1)}`;
+    }
+
+    function stopVoteListener() {
+      if (typeof unsubscribeVotes === 'function') {
+        unsubscribeVotes();
+        unsubscribeVotes = null;
+      }
+    }
+
+    function showView(viewId) {
+      ['viewCreate', 'viewAuth', 'viewEvent'].forEach(id => {
+        $(id).classList.toggle('hidden', id !== viewId);
+      });
+    }
+
+    async function saveEventRecord(eventObj) {
+      await ensureFirebase();
+      await withTimeout(fb.setDoc(fb.doc(db, 'events', eventObj.id), eventObj), 8000);
+      history.replaceState(null, '', `#id=${eventObj.id}`);
+    }
+
+    async function loadEventFromHash() {
+      const hash = location.hash;
+      if (!hash.startsWith('#id=')) return null;
+      await ensureFirebase();
+      const eventId = hash.slice(4);
+      const snap = await withTimeout(fb.getDoc(fb.doc(db, 'events', eventId)), 8000);
+      if (!snap.exists()) {
+        showToast('找不到此活動');
+        return null;
+      }
+      return snap.data();
+    }
+
+    function startVoteSync(eventId) {
+      stopVoteListener();
+      if (!db || !fb) return;
+      const votesRef = fb.collection(db, 'events', eventId, 'votes');
+      unsubscribeVotes = fb.onSnapshot(
+        votesRef,
+        snap => {
+          currentVotes = snap.docs.map(d => d.data());
+          renderResults();
+        },
+        err => {
+          showToast(`同步失敗（${err.code || '權限不足'}）`);
+        }
+      );
+    }
+
+    async function saveVoteRecord(eventId, name, picks) {
+      await ensureFirebase();
+      const record = { name, picks: [...picks], updatedAt: Date.now() };
+      const voteId = `v_${encodeURIComponent(name.toLowerCase())}`;
+      await withTimeout(fb.setDoc(fb.doc(db, 'events', eventId, 'votes', voteId), record), 8000);
+    }
+
+    // Create Event
+    $('btnCreate').addEventListener('click', async () => {
+      const title = $('evTitle').value.trim();
+      const note = $('evNote').value.trim();
+      const startMonth = $('evMonth').value;
+      const monthCount = Number($('evMonthCount').value);
+      const duration = Number($('evDuration').value);
+      const password = $('evPassword').value.trim();
+
+      if (!title) return $('createNotice').textContent = '請輸入活動名稱';
+      if (!startMonth) return $('createNotice').textContent = '請選擇起始月份';
+      if (!password) return $('createNotice').textContent = '請設定房間密碼';
+
+      $('createNotice').textContent = '';
+      const btn = $('btnCreate');
+      btn.disabled = true;
+      btn.textContent = '建立中...';
+
+      try {
+        currentEvent = {
+          id: Math.random().toString(36).slice(2, 10),
+          title,
+          note,
+          startMonth,
+          monthCount,
+          duration,
+          password,
+          createdAt: Date.now()
+        };
+        await saveEventRecord(currentEvent);
+        openEventView();
+        showToast('活動已建立');
+      } catch (err) {
+        $('createNotice').textContent = `建立失敗：${err.code || err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '建立活動';
+      }
+    });
+
+    // Auth View
+    function openAuthView() {
+      $('authTitle').textContent = currentEvent.title;
+      $('authMeta').textContent = currentEvent.note
+        ? `${currentEvent.note}。請輸入密碼以進入投票。`
+        : '請輸入發起人提供的房間密碼以檢視月曆並投票。';
+      $('authDuration').textContent = `${currentEvent.duration} 日`;
+      $('authPassword').value = '';
+      $('authNotice').textContent = '';
+      showView('viewAuth');
+    }
+
+    $('btnUnlock').addEventListener('click', () => {
+      const input = $('authPassword').value.trim();
+      if (input !== currentEvent.password) {
+        $('authNotice').textContent = '密碼不正確';
+        return;
+      }
+      openEventView();
+    });
+
+    $('authPassword').addEventListener('keydown', e => {
+      if (e.key === 'Enter') $('btnUnlock').click();
+    });
+
+    // Event View
+    function openEventView() {
+      currentMonthOffset = 0;
+      selectedDates = [];
+
+      $('eventTitleDisplay').textContent = currentEvent.title;
+      $('eventDurationDisplay').textContent = currentEvent.duration > 1
+        ? `連續 ${currentEvent.duration} 日`
+        : '單日活動';
+      $('eventNoteDisplay').textContent = currentEvent.note || '請於左側月曆點選有空日期。';
+
+      $('shareUrl').value = location.href;
+      $('sharePass').value = currentEvent.password;
+      $('voteNotice').textContent = '';
+
+      renderCalendar();
+      renderSelectionList();
+      startVoteSync(currentEvent.id);
+      showView('viewEvent');
+    }
+
+    function renderCalendar() {
+      const [baseY, baseM] = currentEvent.startMonth.split('-').map(Number);
+      const targetDate = new Date(baseY, baseM - 1 + currentMonthOffset, 1);
+      const year = targetDate.getFullYear();
+      const month = targetDate.getMonth() + 1;
+
+      $('calMonthLabel').textContent = `${year} 年 ${month} 月`;
+      $('btnPrevMonth').disabled = currentMonthOffset <= 0;
+      $('btnNextMonth').disabled = currentMonthOffset >= currentEvent.monthCount - 1;
+
+      const firstDay = new Date(year, month - 1, 1).getDay();
+      const daysInMonth = new Date(year, month, 0).getDate();
+
+      const rangeSet = new Set();
+      selectedDates.forEach(startStr => {
+        for (let i = 0; i < currentEvent.duration; i++) {
+          rangeSet.add(addDays(startStr, i));
+        }
+      });
+
+      const grid = $('calGrid');
+      grid.innerHTML = '';
+
+      for (let i = 0; i < firstDay; i++) {
+        const empty = document.createElement('div');
+        empty.className = 'cal-day empty';
+        grid.appendChild(empty);
+      }
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dateStr = formatDate(year, month, d);
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'cal-day';
+        cell.textContent = d;
+        cell.setAttribute('aria-label', dateStr);
+
+        const rankIdx = selectedDates.indexOf(dateStr);
+        if (rankIdx !== -1) {
+          cell.classList.add(`rank-${rankIdx + 1}`);
+          const badge = document.createElement('span');
+          badge.className = 'rank-badge';
+          badge.textContent = rankIdx + 1;
+          cell.appendChild(badge);
+        } else if (rangeSet.has(dateStr)) {
+          cell.classList.add('in-range');
+        }
+
+      
