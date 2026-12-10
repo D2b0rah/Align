@@ -283,7 +283,6 @@
 
     input[type="text"],
     input[type="password"],
-    input[type="month"],
     select {
       width: 100%;
       height: 44px;
@@ -639,7 +638,6 @@
 
       input[type="text"],
       input[type="password"],
-      input[type="month"],
       select {
         font-size: 16px;
       }
@@ -708,7 +706,7 @@
           <div class="form-row">
             <div class="field">
               <label for="evMonth">起始月份</label>
-              <input type="month" id="evMonth">
+              <select id="evMonth"></select>
             </div>
             <div class="field">
               <label for="evMonthCount">開放月份數</label>
@@ -947,7 +945,9 @@
     let selectedDates = [];
     let unsubscribeVotes = null;
 
-    const \$ = id => document.getElementById(id);
+    function getEl(id) {
+      return document.getElementById(id);
+    }
 
     function withTimeout(promise, ms = 8000) {
       return Promise.race([
@@ -983,7 +983,7 @@
     }
 
     function showToast(msg) {
-      const el = $('toast');
+      const el = getEl('toast');
       el.textContent = msg;
       el.classList.add('show');
       setTimeout(() => el.classList.remove('show'), 2200);
@@ -1004,6 +1004,21 @@
       return `${startStr} 至 ${addDays(startStr, duration - 1)}`;
     }
 
+    function populateMonthSelect() {
+      const select = getEl('evMonth');
+      select.innerHTML = '';
+      const now = new Date();
+      for (let i = 0; i < 12; i++) {
+        const dt = new Date(now.getFullYear(), now.getMonth() + i, 1);
+        const y = dt.getFullYear();
+        const m = dt.getMonth() + 1;
+        const opt = document.createElement('option');
+        opt.value = `${y}-${String(m).padStart(2, '0')}`;
+        opt.textContent = `${y} 年 ${m} 月`;
+        select.appendChild(opt);
+      }
+    }
+
     function stopVoteListener() {
       if (typeof unsubscribeVotes === 'function') {
         unsubscribeVotes();
@@ -1013,7 +1028,7 @@
 
     function showView(viewId) {
       ['viewCreate', 'viewAuth', 'viewEvent'].forEach(id => {
-        $(id).classList.toggle('hidden', id !== viewId);
+        getEl(id).classList.toggle('hidden', id !== viewId);
       });
     }
 
@@ -1060,20 +1075,20 @@
     }
 
     // Create Event
-    $('btnCreate').addEventListener('click', async () => {
-      const title = $('evTitle').value.trim();
-      const note = $('evNote').value.trim();
-      const startMonth = $('evMonth').value;
-      const monthCount = Number($('evMonthCount').value);
-      const duration = Number($('evDuration').value);
-      const password = $('evPassword').value.trim();
+    getEl('btnCreate').addEventListener('click', async () => {
+      const title = getEl('evTitle').value.trim();
+      const note = getEl('evNote').value.trim();
+      const startMonth = getEl('evMonth').value;
+      const monthCount = Number(getEl('evMonthCount').value);
+      const duration = Number(getEl('evDuration').value);
+      const password = getEl('evPassword').value.trim();
 
-      if (!title) return $('createNotice').textContent = '請輸入活動名稱';
-      if (!startMonth) return $('createNotice').textContent = '請選擇起始月份';
-      if (!password) return $('createNotice').textContent = '請設定房間密碼';
+      if (!title) return getEl('createNotice').textContent = '請輸入活動名稱';
+      if (!startMonth) return getEl('createNotice').textContent = '請選擇起始月份';
+      if (!password) return getEl('createNotice').textContent = '請設定房間密碼';
 
-      $('createNotice').textContent = '';
-      const btn = $('btnCreate');
+      getEl('createNotice').textContent = '';
+      const btn = getEl('btnCreate');
       btn.disabled = true;
       btn.textContent = '建立中...';
 
@@ -1092,7 +1107,7 @@
         openEventView();
         showToast('活動已建立');
       } catch (err) {
-        $('createNotice').textContent = `建立失敗：${err.code || err.message}`;
+        getEl('createNotice').textContent = `建立失敗：${err.code || err.message}`;
       } finally {
         btn.disabled = false;
         btn.textContent = '建立活動';
@@ -1101,27 +1116,27 @@
 
     // Auth View
     function openAuthView() {
-      $('authTitle').textContent = currentEvent.title;
-      $('authMeta').textContent = currentEvent.note
+      getEl('authTitle').textContent = currentEvent.title;
+      getEl('authMeta').textContent = currentEvent.note
         ? `${currentEvent.note}。請輸入密碼以進入投票。`
         : '請輸入發起人提供的房間密碼以檢視月曆並投票。';
-      $('authDuration').textContent = `${currentEvent.duration} 日`;
-      $('authPassword').value = '';
-      $('authNotice').textContent = '';
+      getEl('authDuration').textContent = `${currentEvent.duration} 日`;
+      getEl('authPassword').value = '';
+      getEl('authNotice').textContent = '';
       showView('viewAuth');
     }
 
-    $('btnUnlock').addEventListener('click', () => {
-      const input = $('authPassword').value.trim();
+    getEl('btnUnlock').addEventListener('click', () => {
+      const input = getEl('authPassword').value.trim();
       if (input !== currentEvent.password) {
-        $('authNotice').textContent = '密碼不正確';
+        getEl('authNotice').textContent = '密碼不正確';
         return;
       }
       openEventView();
     });
 
-    $('authPassword').addEventListener('keydown', e => {
-      if (e.key === 'Enter') $('btnUnlock').click();
+    getEl('authPassword').addEventListener('keydown', e => {
+      if (e.key === 'Enter') getEl('btnUnlock').click();
     });
 
     // Event View
@@ -1129,15 +1144,15 @@
       currentMonthOffset = 0;
       selectedDates = [];
 
-      $('eventTitleDisplay').textContent = currentEvent.title;
-      $('eventDurationDisplay').textContent = currentEvent.duration > 1
+      getEl('eventTitleDisplay').textContent = currentEvent.title;
+      getEl('eventDurationDisplay').textContent = currentEvent.duration > 1
         ? `連續 ${currentEvent.duration} 日`
         : '單日活動';
-      $('eventNoteDisplay').textContent = currentEvent.note || '請於左側月曆點選有空日期。';
+      getEl('eventNoteDisplay').textContent = currentEvent.note || '請於左側月曆點選有空日期。';
 
-      $('shareUrl').value = location.href;
-      $('sharePass').value = currentEvent.password;
-      $('voteNotice').textContent = '';
+      getEl('shareUrl').value = location.href;
+      getEl('sharePass').value = currentEvent.password;
+      getEl('voteNotice').textContent = '';
 
       renderCalendar();
       renderSelectionList();
@@ -1151,9 +1166,9 @@
       const year = targetDate.getFullYear();
       const month = targetDate.getMonth() + 1;
 
-      $('calMonthLabel').textContent = `${year} 年 ${month} 月`;
-      $('btnPrevMonth').disabled = currentMonthOffset <= 0;
-      $('btnNextMonth').disabled = currentMonthOffset >= currentEvent.monthCount - 1;
+      getEl('calMonthLabel').textContent = `${year} 年 ${month} 月`;
+      getEl('btnPrevMonth').disabled = currentMonthOffset <= 0;
+      getEl('btnNextMonth').disabled = currentMonthOffset >= currentEvent.monthCount - 1;
 
       const firstDay = new Date(year, month - 1, 1).getDay();
       const daysInMonth = new Date(year, month, 0).getDate();
@@ -1165,7 +1180,7 @@
         }
       });
 
-      const grid = $('calGrid');
+      const grid = getEl('calGrid');
       grid.innerHTML = '';
 
       for (let i = 0; i < firstDay; i++) {
@@ -1193,4 +1208,156 @@
           cell.classList.add('in-range');
         }
 
-      
+        cell.addEventListener('click', () => toggleDate(dateStr));
+        grid.appendChild(cell);
+      }
+    }
+
+    function toggleDate(dateStr) {
+      const idx = selectedDates.indexOf(dateStr);
+      if (idx !== -1) {
+        selectedDates.splice(idx, 1);
+      } else {
+        if (selectedDates.length >= MAX_PICKS) {
+          showToast(`最多可選 ${MAX_PICKS} 個志願`);
+          return;
+        }
+        selectedDates.push(dateStr);
+      }
+      renderCalendar();
+      renderSelectionList();
+    }
+
+    function renderSelectionList() {
+      const container = getEl('selectionItems');
+      if (selectedDates.length === 0) {
+        container.innerHTML = '<p class="cell-body">請於上方月曆點選日期。</p>';
+        return;
+      }
+
+      container.innerHTML = '';
+      selectedDates.forEach((dateStr, idx) => {
+        const item = document.createElement('div');
+        item.className = 'selection-item';
+        item.innerHTML = `
+          <div class="selection-left">
+            <span class="rank-dot r\${idx + 1}">\${idx + 1}</span>
+            <span>${escapeHtml(formatRangeLabel(dateStr, currentEvent.duration))}</span>
+          </div>
+          <div class="selection-actions">
+            ${idx > 0 ? `<button type="button" class="text-btn" data-move="${idx}" data-dir="-1">上移</button>` : ''}
+            ${idx < selectedDates.length - 1 ? `<button type="button" class="text-btn" data-move="${idx}" data-dir="1">下移</button>` : ''}
+            <button type="button" class="text-btn danger" data-remove="${idx}">移除</button>
+          </div>
+        `;
+        container.appendChild(item);
+      });
+
+      container.querySelectorAll('[data-move]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = Number(btn.dataset.move);
+          const dir = Number(btn.dataset.dir);
+          [selectedDates[i], selectedDates[i + dir]] = [selectedDates[i + dir], selectedDates[i]];
+          renderCalendar();
+          renderSelectionList();
+        });
+      });
+
+      container.querySelectorAll('[data-remove]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          selectedDates.splice(Number(btn.dataset.remove), 1);
+          renderCalendar();
+          renderSelectionList();
+        });
+      });
+    }
+
+    getEl('btnPrevMonth').addEventListener('click', () => {
+      if (currentMonthOffset > 0) {
+        currentMonthOffset--;
+        renderCalendar();
+      }
+    });
+
+    getEl('btnNextMonth').addEventListener('click', () => {
+      if (currentMonthOffset < currentEvent.monthCount - 1) {
+        currentMonthOffset++;
+        renderCalendar();
+      }
+    });
+
+    // Submit Vote
+    getEl('btnSubmitVote').addEventListener('click', async () => {
+      const name = getEl('voterName').value.trim();
+      if (!name) {
+        getEl('voteNotice').textContent = '請先輸入你的名稱';
+        return;
+      }
+      if (selectedDates.length === 0) {
+        getEl('voteNotice').textContent = '請至少選擇 1 個日期';
+        return;
+      }
+      getEl('voteNotice').textContent = '';
+
+      const btn = getEl('btnSubmitVote');
+      btn.disabled = true;
+      btn.textContent = '提交中...';
+
+      try {
+        await saveVoteRecord(currentEvent.id, name, selectedDates);
+        showToast('已同步提交意願');
+      } catch (err) {
+        getEl('voteNotice').textContent = `提交失敗：${err.code || err.message}`;
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '提交意願';
+      }
+    });
+
+    // Render Results
+    function renderResults() {
+      getEl('statParticipants').textContent = String(currentVotes.length);
+
+      const scoreMap = {};
+      currentVotes.forEach(v => {
+        (v.picks || []).forEach((dateStr, idx) => {
+          if (!scoreMap[dateStr]) {
+            scoreMap[dateStr] = { date: dateStr, score: 0, voters: [] };
+          }
+          scoreMap[dateStr].score += WEIGHTS[idx] || 1;
+          scoreMap[dateStr].voters.push(`${v.name} (${idx + 1})`);
+        });
+      });
+
+      const ranked = Object.values(scoreMap).sort((a, b) => {
+        if (b.score !== a.score) return b.score - a.score;
+        return b.voters.length - a.voters.length;
+      });
+
+      if (ranked.length > 0) {
+        getEl('statBestDate').textContent = ranked[0].date;
+        getEl('statBestSub').textContent = `${ranked[0].score} 分 · ${ranked[0].voters.length} 人可出席`;
+      } else {
+        getEl('statBestDate').textContent = '尚無資料';
+        getEl('statBestSub').textContent = '等待投票統計。';
+      }
+
+      const list = getEl('resultsList');
+      if (ranked.length === 0) {
+        list.innerHTML = '<p class="cell-body">尚未有投票紀錄。</p>';
+        return;
+      }
+
+      list.innerHTML = '';
+      ranked.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = `result-row ${idx === 0 ? 'best' : ''}`;
+        const label = formatRangeLabel(item.date, currentEvent.duration);
+        div.innerHTML = `
+          <div class="result-top">
+            <span class="result-date">${escapeHtml(label)}</span>
+            <span class="result-score">\${item.score} 分 · \${item.voters.length} 人</span>
+          </div>
+          <div class="result-voters">${escapeHtml(item.voters.join('、'))}</div>
+          <div class="btn-row">
+            <button t
