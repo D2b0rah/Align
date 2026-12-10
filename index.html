@@ -4,585 +4,496 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Align</title>
-
-  <!-- iOS 全螢幕偽裝設定 -->
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Align">
   <meta name="theme-color" content="#fafafa">
-
-  <!-- 瀏覽器分頁圖示 -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%23ffffff'/%3E%3Ctext x='50%25' y='53%25' dominant-baseline='middle' text-anchor='middle' font-family='Inter,-apple-system,sans-serif' font-weight='700' font-size='148' letter-spacing='-4' fill='%2318181b'%3EAlign%3C/text%3E%3C/svg%3E">
-
-  <!-- iPhone 主畫面圖示 -->
   <link rel="apple-touch-icon" sizes="180x180" href="icon.png">
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --color-ink: #18181b;
-      --color-ink-muted: #71717a;
-      --color-snow: #fafafa;
-      --color-card: #ffffff;
-      --color-border: #f4f4f5;
-      --color-sky: #3b82f6;
-      --color-violet: #8b5cf6;
-      --color-tangerine: #f97316;
-
-      --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang HK", "Noto Sans TC", sans-serif;
-
-      --text-display: 32px;
-      --leading-display: 1.15;
-      --tracking-display: -0.02em;
-      --text-heading: 24px;
-      --leading-heading: 1.25;
-      --text-body-lg: 16px;
-      --leading-body-lg: 1.5;
-      --text-body: 14px;
-      --leading-body: 1.6;
-      --text-label: 12px;
-      --leading-label: 1.4;
-      --tracking-label: 0.02em;
-
-      --font-weight-regular: 400;
-      --font-weight-medium: 500;
-      --font-weight-semibold: 600;
-      --font-weight-bold: 700;
-
-      --spacing-8: 8px;
-      --spacing-16: 16px;
-      --spacing-24: 24px;
-      --spacing-32: 32px;
-      --spacing-48: 48px;
-      --spacing-64: 64px;
-
-      --page-max-width: 1152px;
-      --grid-gap: 16px;
-      --card-padding: 24px;
-      --card-padding-lg: 32px;
-
-      --radius-cards: 24px;
-      --radius-buttons: 12px;
-      --radius-inputs: 12px;
-      --radius-icons: 16px;
-
-      --shadow-rest: 0 2px 10px rgba(0, 0, 0, 0.02);
-      --shadow-hover: 0 8px 30px rgba(0, 0, 0, 0.08);
-      --shadow-anchor-hover: 0 12px 40px rgba(59, 130, 246, 0.30);
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      background-color: var(--color-snow);
-    }
-
-    body {
-      font-family: var(--font-sans);
-      background-color: var(--color-snow);
-      color: var(--color-ink);
-      font-size: var(--text-body);
-      line-height: var(--leading-body);
-      -webkit-font-smoothing: antialiased;
-      padding-top: calc(var(--spacing-32) + env(safe-area-inset-top));
-      padding-right: calc(var(--spacing-16) + env(safe-area-inset-right));
-      padding-bottom: calc(var(--spacing-64) + env(safe-area-inset-bottom));
-      padding-left: calc(var(--spacing-16) + env(safe-area-inset-left));
-    }
-
-    .page-shell {
-      max-width: var(--page-max-width);
-      margin: 0 auto;
-    }
-
-    .topbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      margin-bottom: var(--spacing-24);
-      padding: 0 var(--spacing-8);
-    }
-
-    .brand {
-      font-size: var(--text-display);
-      font-weight: var(--font-weight-bold);
-      line-height: var(--leading-display);
-      letter-spacing: var(--tracking-display);
-      color: var(--color-ink);
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .brand-meta {
-      font-size: var(--text-label);
-      font-weight: var(--font-weight-medium);
-      line-height: var(--leading-label);
-      letter-spacing: var(--tracking-label);
-      color: var(--color-ink-muted);
-    }
-
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      grid-auto-rows: minmax(180px, auto);
-      gap: var(--grid-gap);
-      align-items: stretch;
-    }
-
-    .bento-cell {
-      background: var(--color-card);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-cards);
-      padding: var(--card-padding);
-      box-shadow: var(--shadow-rest);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: var(--spacing-16);
-      transition: transform 300ms ease-out, box-shadow 300ms ease-out;
-      min-width: 0;
-    }
-
-    .bento-cell:hover {
-      transform: translateY(-4px) scale(1.01);
-      box-shadow: var(--shadow-hover);
-    }
-
-    .bento-cell.span-2x2 {
-      grid-column: span 2;
-      grid-row: span 2;
-      padding: var(--card-padding-lg);
-    }
-
-    .bento-cell.span-2x1 {
-      grid-column: span 2;
-      grid-row: span 1;
-    }
-
-    .bento-cell.span-1x1 {
-      grid-column: span 1;
-      grid-row: span 1;
-    }
-
-    .bento-anchor {
-      background: var(--color-ink);
-      border-color: var(--color-ink);
-      color: #ffffff;
-      padding: var(--card-padding-lg);
-    }
-
-    .bento-anchor:hover {
-      transform: translateY(-4px) scale(1.01);
-      box-shadow: var(--shadow-anchor-hover);
-    }
-
-    .bento-anchor .cell-label {
-      color: rgba(255, 255, 255, 0.64);
-    }
-
-    .bento-anchor .cell-body {
-      color: rgba(255, 255, 255, 0.8);
-    }
-
-    .icon-tile {
-      width: 48px;
-      height: 48px;
-      border-radius: var(--radius-icons);
-      background: rgba(255, 255, 255, 0.12);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .cell-label {
-      font-size: var(--text-label);
-      font-weight: var(--font-weight-medium);
-      line-height: var(--leading-label);
-      letter-spacing: var(--tracking-label);
-      text-transform: uppercase;
-      color: var(--color-ink-muted);
-    }
-
-    .cell-heading {
-      font-size: var(--text-heading);
-      font-weight: var(--font-weight-semibold);
-      line-height: var(--leading-heading);
-      letter-spacing: -0.01em;
-    }
-
-    .cell-title-lg {
-      font-size: var(--text-body-lg);
-      font-weight: var(--font-weight-semibold);
-      line-height: var(--leading-body-lg);
-    }
-
-    .cell-body {
-      font-size: var(--text-body);
-      font-weight: var(--font-weight-regular);
-      line-height: var(--leading-body);
-      color: var(--color-ink-muted);
-    }
-
-    .figure-tangerine {
-      font-size: var(--text-display);
-      font-weight: var(--font-weight-bold);
-      line-height: var(--leading-display);
-      letter-spacing: var(--tracking-display);
-      color: var(--color-tangerine);
-    }
-
-    .figure-ink {
-      font-size: var(--text-heading);
-      font-weight: var(--font-weight-bold);
-      line-height: var(--leading-heading);
-      color: var(--color-ink);
-    }
-
-    .cell-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: var(--spacing-16);
-    }
-
-    .form-stack {
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-16);
-    }
-
-    .form-row {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--spacing-16);
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-8);
-    }
-
-    label {
-      font-size: var(--text-label);
-      font-weight: var(--font-weight-medium);
-      line-height: var(--leading-label);
-      letter-spacing: var(--tracking-label);
-      color: var(--color-ink-muted);
-    }
-
-    input[type="text"],
-    input[type="password"],
-    select {
-      width: 100%;
-      height: 44px;
-      padding: 0 14px;
-      font-size: var(--text-body);
-      color: var(--color-ink);
-      background: var(--color-snow);
-      border: 1px solid #e4e4e7;
-      border-radius: var(--radius-inputs);
-      font-family: inherit;
-      transition: border-color 150ms ease, background-color 150ms ease;
-    }
-
-    input:focus-visible,
-    select:focus-visible,
-    button:focus-visible {
-      outline: 2px solid var(--color-sky);
-      outline-offset: 2px;
-    }
-
-    input:focus,
-    select:focus {
-      background: var(--color-card);
-      border-color: var(--color-ink);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: var(--spacing-8);
-      padding: 10px 18px;
-      min-height: 42px;
-      border: 1px solid transparent;
-      border-radius: var(--radius-buttons);
-      font-size: var(--text-body);
-      font-weight: var(--font-weight-medium);
-      font-family: inherit;
-      cursor: pointer;
-      box-shadow: var(--shadow-rest);
-      transition: background-color 150ms ease, transform 150ms ease, border-color 150ms ease;
-    }
-
-    .btn-primary {
-      background: var(--color-ink);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      background: rgba(24, 24, 27, 0.8);
-      transform: translateY(-2px);
-    }
-
-    .btn-primary:active {
-      transform: scale(0.95);
-    }
-
-    .btn-inverted {
-      background: #ffffff;
-      color: var(--color-ink);
-    }
-
-    .btn-inverted:hover {
-      background: rgba(255, 255, 255, 0.88);
-      transform: translateY(-2px);
-    }
-
-    .btn-inverted:active {
-      transform: scale(0.95);
-    }
-
-    .btn-outline {
-      background: var(--color-card);
-      color: var(--color-ink);
-      border-color: #e4e4e7;
-    }
-
-    .btn-outline:hover {
-      background: var(--color-snow);
-      transform: translateY(-2px);
-    }
-
-    .btn-outline:active {
-      transform: scale(0.95);
-    }
-
-    .btn-sm {
-      min-height: 34px;
-      padding: 6px 12px;
-      font-size: var(--text-label);
-    }
-
-    .btn-full {
-      width: 100%;
-    }
-
-    .btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      transform: none;
-    }
-
-    .cal-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--spacing-8);
-    }
-
-    .cal-nav {
-      display: flex;
-      gap: var(--spacing-8);
-    }
-
-    .cal-weekdays,
-    .cal-grid {
-      display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 6px;
-    }
-
-    .cal-weekdays div {
-      text-align: center;
-      font-size: var(--text-label);
-      font-weight: var(--font-weight-medium);
-      color: var(--color-ink-muted);
-      padding-bottom: 4px;
-    }
-
-    .cal-day {
-      position: relative;
-      aspect-ratio: 1 / 1;
-      border: 1px solid transparent;
-      background: transparent;
-      border-radius: var(--radius-buttons);
-      font-family: inherit;
-      font-size: var(--text-body);
-      font-weight: var(--font-weight-medium);
-      color: var(--color-ink);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
-    }
-
-    .cal-day:hover:not(:disabled) {
-      background: var(--color-snow);
-      border-color: #e4e4e7;
-    }
-
-    .cal-day.empty {
-      cursor: default;
-      pointer-events: none;
-    }
-
-    .cal-day.in-range {
-      background: rgba(59, 130, 246, 0.12);
-      color: var(--color-sky);
-    }
-
-    .cal-day.rank-1 {
-      background: var(--color-ink);
-      color: #ffffff;
-    }
-
-    .cal-day.rank-2 {
-      background: var(--color-sky);
-      color: #ffffff;
-    }
-
-    .cal-day.rank-3 {
-      background: #93c5fd;
-      color: var(--color-ink);
-    }
-
-    .rank-badge {
-      position: absolute;
-      top: 4px;
-      right: 5px;
-      font-size: 10px;
-      font-weight: var(--font-weight-bold);
-      line-height: 1;
-    }
-
-    .selection-stack {
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-8);
-    }
-
-    .selection-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--spacing-8);
-      padding: 10px 12px;
-      background: var(--color-snow);
-      border: 1px solid var(--color-border);
-      border-radius: var(--radius-buttons);
-      font-size: var(--text-body);
-    }
-
-    .selection-left {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      min-width: 0;
-    }
-
-    .rank-dot {
-      width: 24px;
-      height: 24px;
-      border-radius: 999px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: var(--text-label);
-      font-weight: var(--font-weight-semibold);
-      flex-shrink: 0;
-    }
-
-    .rank-dot.r1 { background: var(--color-ink); color: #ffffff; }
-    .rank-dot.r2 { background: var(--color-sky); color: #ffffff; }
-    .rank-dot.r3 { background: #93c5fd; color: var(--color-ink); }
-
-    .selection-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .text-btn {
-      background: none;
-      border: none;
-      font-family: inherit;
-      font-size: var(--text-label);
-      font-weight: var(--font-weight-medium);
-      color: var(--color-ink-muted);
-      cursor: pointer;
-      padding: 4px 6px;
-      border-radius: 6px;
-    }
-
-    .text-btn:hover {
-      color: var(--color-ink);
-      background: rgba(24, 24, 27, 0.05);
-    }
-
-    .text-btn.danger:hover {
-      color: var(--color-tangerine);
-    }
-
-    .results-scroll {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      overflow-y: auto;
-      max-height: 360px;
-      padding-right: 2px;
-    }
-
-    .result-row {
-      padding: 14px;
-      border: 1px solid var(--color-border);
-      background: var(--color-snow);
-      border-radius: var(--radius-inputs);
-      display: flex;
-      flex-direction: column;
-      gap: var(--spacing-8);
-    }
-
-    .result-row.best {
-      border-color: var(--color-sky);
-      background: rgba(59, 130, 246, 0.04);
-    }
-
-    .result-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: var(--spacing-8);
-    }
-
-    .result-date {
-      font-size: var(--text-body);
-      font-weight: var(--font-weight-semibold);
-    }
-
-    .result-score {
-      font-size: var(--text-label);
-      font-weight: var(--font-weight-semibold);
-      color: var(--color-sky);
-    }
-
-    .result-voters {
-      font-size: var(--text-label);
-      color: var(--color-ink-muted);
-    }
-
-    .btn-row {
-      display: flex;
-      gap: v
+      --ink:#18181b; --muted:#71717a; --snow:#fafafa; --card:#ffffff; --border:#f4f4f5;
+      --sky:#3b82f6; --tangerine:#f97316;
+      --sans:'Inter',ui-sans-serif,system-ui,-apple-system,"PingFang HK","Noto Sans TC",sans-serif;
+      --shadow:0 2px 10px rgba(0,0,0,.02); --shadow-h:0 8px 30px rgba(0,0,0,.08);
+      --shadow-a:0 12px 40px rgba(59,130,246,.30);
+    }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    html { background:var(--snow); }
+    body { font-family:var(--sans); background:var(--snow); color:var(--ink); font-size:14px; line-height:1.6; -webkit-font-smoothing:antialiased; padding:calc(32px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(64px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+    .page-shell { max-width:1152px; margin:0 auto; }
+    .topbar { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:24px; padding:0 8px; }
+    .brand { font-size:32px; font-weight:700; line-height:1.15; letter-spacing:-.02em; color:var(--ink); background:none; border:none; cursor:pointer; font-family:inherit; }
+    .brand-meta { font-size:12px; font-weight:500; letter-spacing:.02em; color:var(--muted); }
+    .bento-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); grid-auto-rows:minmax(180px,auto); gap:16px; align-items:stretch; }
+    .bento-cell { background:var(--card); border:1px solid var(--border); border-radius:24px; padding:24px; box-shadow:var(--shadow); display:flex; flex-direction:column; justify-content:space-between; gap:16px; transition:transform 300ms ease-out,box-shadow 300ms ease-out; min-width:0; }
+    .bento-cell:hover { transform:translateY(-4px) scale(1.01); box-shadow:var(--shadow-h); }
+    .span-2x2 { grid-column:span 2; grid-row:span 2; padding:32px; }
+    .span-2x1 { grid-column:span 2; grid-row:span 1; }
+    .span-1x1 { grid-column:span 1; grid-row:span 1; }
+    .bento-anchor { background:var(--ink); border-color:var(--ink); color:#fff; padding:32px; }
+    .bento-anchor:hover { box-shadow:var(--shadow-a); }
+    .bento-anchor .cell-label { color:rgba(255,255,255,.64); }
+    .bento-anchor .cell-body { color:rgba(255,255,255,.8); }
+    .icon-tile { width:48px; height:48px; border-radius:16px; background:rgba(255,255,255,.12); display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
+    .cell-label { font-size:12px; font-weight:500; line-height:1.4; letter-spacing:.02em; text-transform:uppercase; color:var(--muted); }
+    .cell-heading { font-size:24px; font-weight:600; line-height:1.25; letter-spacing:-.01em; }
+    .cell-title-lg { font-size:16px; font-weight:600; line-height:1.5; }
+    .cell-body { font-size:14px; color:var(--muted); }
+    .figure-tangerine { font-size:32px; font-weight:700; line-height:1.15; letter-spacing:-.02em; color:var(--tangerine); }
+    .figure-ink { font-size:24px; font-weight:700; line-height:1.25; color:var(--ink); }
+    .cell-header-row { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; }
+    .form-stack { display:flex; flex-direction:column; gap:16px; }
+    .form-row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+    .field { display:flex; flex-direction:column; gap:8px; }
+    label { font-size:12px; font-weight:500; letter-spacing:.02em; color:var(--muted); }
+    input[type="text"],input[type="password"],select { width:100%; height:44px; padding:0 14px; font-size:14px; color:var(--ink); background:var(--snow); border:1px solid #e4e4e7; border-radius:12px; font-family:inherit; transition:border-color 150ms ease,background-color 150ms ease; }
+    input:focus-visible,select:focus-visible,button:focus-visible { outline:2px solid var(--sky); outline-offset:2px; }
+    input:focus,select:focus { background:var(--card); border-color:var(--ink); }
+    .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; padding:10px 18px; min-height:42px; border:1px solid transparent; border-radius:12px; font-size:14px; font-weight:500; font-family:inherit; cursor:pointer; box-shadow:var(--shadow); transition:background-color 150ms ease,transform 150ms ease; }
+    .btn-primary { background:var(--ink); color:#fff; }
+    .btn-primary:hover { background:rgba(24,24,27,.8); transform:translateY(-2px); }
+    .btn-inverted { background:#fff; color:var(--ink); }
+    .btn-inverted:hover { background:rgba(255,255,255,.88); transform:translateY(-2px); }
+    .btn-outline { background:var(--card); color:var(--ink); border-color:#e4e4e7; }
+    .btn-outline:hover { background:var(--snow); transform:translateY(-2px); }
+    .btn:active { transform:scale(.95); }
+    .btn-sm { min-height:34px; padding:6px 12px; font-size:12px; }
+    .btn-full { width:100%; }
+    .btn:disabled { opacity:.4; cursor:not-allowed; transform:none; }
+    .cal-bar { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .cal-nav { display:flex; gap:8px; }
+    .cal-weekdays,.cal-grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:6px; }
+    .cal-weekdays div { text-align:center; font-size:12px; font-weight:500; color:var(--muted); padding-bottom:4px; }
+    .cal-day { position:relative; aspect-ratio:1/1; border:1px solid transparent; background:transparent; border-radius:12px; font-family:inherit; font-size:14px; font-weight:500; color:var(--ink); display:flex; align-items:center; justify-content:center; cursor:pointer; transition:background-color 150ms ease,color 150ms ease; }
+    .cal-day:hover:not(:disabled) { background:var(--snow); border-color:#e4e4e7; }
+    .cal-day.empty { cursor:default; pointer-events:none; }
+    .cal-day.in-range { background:rgba(59,130,246,.12); color:var(--sky); }
+    .cal-day.rank-1 { background:var(--ink); color:#fff; }
+    .cal-day.rank-2 { background:var(--sky); color:#fff; }
+    .cal-day.rank-3 { background:#93c5fd; color:var(--ink); }
+    .rank-badge { position:absolute; top:4px; right:5px; font-size:10px; font-weight:700; line-height:1; }
+    .selection-stack { display:flex; flex-direction:column; gap:8px; }
+    .selection-item { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:10px 12px; background:var(--snow); border:1px solid var(--border); border-radius:12px; font-size:14px; }
+    .selection-left { display:flex; align-items:center; gap:10px; min-width:0; }
+    .rank-dot { width:24px; height:24px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; font-size:12px; font-weight:600; flex-shrink:0; }
+    .rank-dot.r1 { background:var(--ink); color:#fff; }
+    .rank-dot.r2 { background:var(--sky); color:#fff; }
+    .rank-dot.r3 { background:#93c5fd; color:var(--ink); }
+    .selection-actions { display:flex; gap:6px; flex-shrink:0; }
+    .text-btn { background:none; border:none; font-family:inherit; font-size:12px; font-weight:500; color:var(--muted); cursor:pointer; padding:4px 6px; border-radius:6px; }
+    .text-btn:hover { color:var(--ink); background:rgba(24,24,27,.05); }
+    .text-btn.danger:hover { color:var(--tangerine); }
+    .results-scroll { display:flex; flex-direction:column; gap:12px; overflow-y:auto; max-height:360px; padding-right:2px; }
+    .result-row { padding:14px; border:1px solid var(--border); background:var(--snow); border-radius:12px; display:flex; flex-direction:column; gap:8px; }
+    .result-row.best { border-color:var(--sky); background:rgba(59,130,246,.04); }
+    .result-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .result-date { font-size:14px; font-weight:600; }
+    .result-score { font-size:12px; font-weight:600; color:var(--sky); }
+    .result-voters { font-size:12px; color:var(--muted); }
+    .btn-row { display:flex; gap:8px; flex-wrap:wrap; }
+    .notice { font-size:12px; font-weight:500; color:var(--tangerine); min-height:18px; }
+    .toast { position:fixed; bottom:calc(24px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 20px; border-radius:999px; font-size:14px; font-weight:500; opacity:0; pointer-events:none; transition:opacity 200ms ease; z-index:100; box-shadow:var(--shadow-h); }
+    .toast.show { opacity:1; }
+    .hidden { display:none !important; }
+    @media (max-width:1024px) { .bento-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+    @media (max-width:640px) {
+      body { padding:calc(24px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(48px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
+      input[type="text"],input[type="password"],select { font-size:16px; }
+      .bento-grid { grid-template-columns:1fr; grid-auto-rows:auto; }
+      .span-2x2,.span-2x1,.span-1x1 { grid-column:span 1; grid-row:span 1; padding:24px; }
+      .form-row { grid-template-columns:1fr; }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      .bento-cell,.bento-anchor,.btn,.cal-day,.toast { transition:none; }
+      .bento-cell:hover,.bento-anchor:hover,.btn:hover,.btn:active { transform:none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="topbar">
+      <button type="button" class="brand" id="brandHome">Align</button>
+      <span class="brand-meta" id="syncStatus"></span>
+    </header>
+
+    <main id="viewCreate" class="bento-grid">
+      <section class="bento-cell span-2x2">
+        <div>
+          <div class="cell-label">建立活動</div>
+          <h1 class="cell-heading" style="margin-top:6px;">設定日期範圍與密碼</h1>
+        </div>
+        <div class="form-stack">
+          <div class="field"><label for="evTitle">活動名稱</label><input type="text" id="evTitle" placeholder=""></div>
+          <div class="field"><label for="evNote">備註（選填）</label><input type="text" id="evNote" placeholder=""></div>
+          <div class="form-row">
+            <div class="field">
+              <label for="evMonth">起始月份</label>
+              <select id="evMonth">
+                <option value="2026-12">2026 年 12 月</option>
+                <option value="2027-01">2027 年 1 月</option>
+                <option value="2027-02">2027 年 2 月</option>
+                <option value="2027-03">2027 年 3 月</option>
+                <option value="2027-04">2027 年 4 月</option>
+                <option value="2027-05">2027 年 5 月</option>
+                <option value="2027-06">2027 年 6 月</option>
+                <option value="2027-07">2027 年 7 月</option>
+                <option value="2027-08">2027 年 8 月</option>
+                <option value="2027-09">2027 年 9 月</option>
+                <option value="2027-10">2027 年 10 月</option>
+                <option value="2027-11">2027 年 11 月</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="evMonthCount">開放月份數</label>
+              <select id="evMonthCount"><option value="1">1 個月</option><option value="2">2 個月</option><option value="3">3 個月</option></select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="field">
+              <label for="evDuration">活動天數</label>
+              <select id="evDuration"><option value="1">1 日</option><option value="2">連續 2 日</option><option value="3">連續 3 日</option><option value="4">連續 4 日</option><option value="5">連續 5 日</option></select>
+            </div>
+            <div class="field"><label for="evPassword">房間密碼</label><input type="password" id="evPassword" placeholder="設定進入密碼"></div>
+          </div>
+        </div>
+        <div>
+          <button type="button" class="btn btn-primary btn-full" id="btnCreate">建立活動</button>
+          <div class="notice" id="createNotice" role="alert" style="margin-top:8px;"></div>
+        </div>
+      </section>
+
+      <section class="bento-cell bento-anchor span-2x1">
+        <div class="cell-header-row">
+          <div><div class="cell-label">ALIGN</div><h2 class="cell-heading" style="margin-top:6px;">快速對齊聚會日期</h2></div>
+          <div class="icon-tile" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></div>
+        </div>
+        <p class="cell-body">免註冊登入。直接於月曆點選單日或連續多日，依意願排序並自動即時同步計分。</p>
+      </section>
+
+      <section class="bento-cell span-1x1">
+        <div class="cell-label">意願排名</div>
+        <div class="figure-tangerine">3</div>
+        <p class="cell-body">每人最多選 3 個志願，採 3、2、1 加權計分。</p>
+      </section>
+
+      <section class="bento-cell span-1x1">
+        <div class="cell-label">多人同步</div>
+        <div class="cell-title-lg" id="modeBadgeTitle">雲端同步</div>
+        <p class="cell-body" id="modeBadgeDesc">已連接 Firestore，親友投票即時跨裝置同步。</p>
+      </section>
+    </main>
+
+    <main id="viewAuth" class="bento-grid hidden">
+      <section class="bento-cell bento-anchor span-2x2">
+        <div class="cell-header-row">
+          <div><div class="cell-label">受保護活動</div><h1 class="cell-heading" id="authTitle" style="margin-top:8px;">載入中</h1></div>
+          <div class="icon-tile" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></div>
+        </div>
+        <p class="cell-body" id="authMeta">請輸入發起人提供的房間密碼以檢視月曆並投票。</p>
+      </section>
+      <section class="bento-cell span-2x1">
+        <div class="field"><label for="authPassword">房間密碼</label><input type="password" id="authPassword" placeholder="請輸入密碼"></div>
+        <div><button type="button" class="btn btn-primary btn-full" id="btnUnlock">進入活動</button><div class="notice" id="authNotice" role="alert" style="margin-top:8px;"></div></div>
+      </section>
+      <section class="bento-cell span-1x1"><div class="cell-label">活動天數</div><div class="figure-tangerine" id="authDuration">1 日</div><p class="cell-body">點選開始日即自動選取區間。</p></section>
+      <section class="bento-cell span-1x1"><div class="cell-label">新活動</div><div class="cell-title-lg">發起新約期</div><button type="button" class="btn btn-outline btn-sm" id="btnAuthNew">建立活動</button></section>
+    </main>
+
+    <main id="viewEvent" class="bento-grid hidden">
+      <section class="bento-cell span-2x2">
+        <div class="form-stack">
+          <div class="field"><label for="voterName">你的名稱（必填）</label><input type="text" id="voterName" placeholder="請輸入稱呼"></div>
+          <div class="cal-bar">
+            <div class="cell-title-lg" id="calMonthLabel"></div>
+            <div class="cal-nav"><button type="button" class="btn btn-outline btn-sm" id="btnPrevMonth">上月</button><button type="button" class="btn btn-outline btn-sm" id="btnNextMonth">下月</button></div>
+          </div>
+          <div>
+            <div class="cal-weekdays"><div>日</div><div>一</div><div>二</div><div>三</div><div>四</div><div>五</div><div>六</div></div>
+            <div class="cal-grid" id="calGrid"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="bento-cell bento-anchor span-2x1">
+        <div class="cell-header-row">
+          <div><div class="cell-label" id="eventDurationDisplay">單日活動</div><h1 class="cell-heading" id="eventTitleDisplay" style="margin-top:4px;"></h1></div>
+          <div class="icon-tile" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="3"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg></div>
+        </div>
+        <div class="cell-header-row" style="align-items:flex-end;">
+          <p class="cell-body" id="eventNoteDisplay">請於左側月曆點選有空日期。</p>
+          <button type="button" class="btn btn-inverted btn-sm" id="btnCopyQuick">複製邀請</button>
+        </div>
+      </section>
+
+      <section class="bento-cell span-1x1"><div class="cell-label">參與人數</div><div class="figure-tangerine" id="statParticipants">0</div><p class="cell-body">已提交意願的親友總數。</p></section>
+      <section class="bento-cell span-1x1"><div class="cell-label">目前首選</div><div class="figure-ink" id="statBestDate">尚無資料</div><p class="cell-body" id="statBestSub">等待投票統計。</p></section>
+
+      <section class="bento-cell span-2x1">
+        <div class="cell-header-row"><div class="cell-label">意願排名（最多 3 個）</div><span class="cell-label" style="color:var(--sky);">3 · 2 · 1 分</span></div>
+        <div class="selection-stack" id="selectionItems"><p class="cell-body">請於上方月曆點選日期。</p></div>
+        <div><button type="button" class="btn btn-primary btn-full" id="btnSubmitVote">提交意願</button><div class="notice" id="voteNotice" role="alert" style="margin-top:8px;"></div></div>
+      </section>
+
+      <section class="bento-cell span-2x2">
+        <div><div class="cell-label">統計結果</div><h2 class="cell-heading" style="margin-top:4px;">日期排名與匯出</h2></div>
+        <div class="results-scroll" id="resultsList"><p class="cell-body">尚未有投票紀錄。</p></div>
+      </section>
+
+      <section class="bento-cell span-2x1">
+        <div class="cell-label">邀請與管理</div>
+        <div class="form-row">
+          <div class="field"><label for="shareUrl">活動連結</label><input type="text" id="shareUrl" readonly></div>
+          <div class="field"><label for="sharePass">房間密碼</label><input type="text" id="sharePass" readonly></div>
+        </div>
+        <div class="btn-row"><button type="button" class="btn btn-primary btn-sm" id="btnCopyInvite">複製邀請訊息</button><button type="button" class="btn btn-outline btn-sm" id="btnNewEvent">建立新活動</button></div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    var firebaseConfig = {
+      apiKey: "AIzaSyBDAYPhnxyX4MyyZPR4B6gPKoshpK2vNyo",
+      authDomain: "align-c97d3.firebaseapp.com",
+      projectId: "align-c97d3",
+      storageBucket: "align-c97d3.firebasestorage.app",
+      messagingSenderId: "187567077857",
+      appId: "1:187567077857:web:ced1a007084d8c8df7faa0",
+      measurementId: "G-EFT49L15BK"
+    };
+    var MAX_PICKS = 3, WEIGHTS = [3, 2, 1];
+    var db = null, fb = null, currentEvent = null, currentVotes = [], currentMonthOffset = 0, selectedDates = [], unsubscribeVotes = null;
+
+    function getEl(id) { return document.getElementById(id); }
+    function pad2(n) { return String(n).padStart(2, '0'); }
+    function withTimeout(p, ms) {
+      return Promise.race([p, new Promise(function(_, rej) { setTimeout(function() { rej(new Error('連線逾時，請確認已建立 Firestore 資料庫')); }, ms || 8000); })]);
+    }
+    async function ensureFirebase() {
+      if (db && fb) return;
+      var mods = await withTimeout(Promise.all([
+        import("https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js"),
+        import("https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js")
+      ]), 8000);
+      var app = mods[0].initializeApp(firebaseConfig);
+      db = mods[1].getFirestore(app);
+      fb = mods[1];
+    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function(c) { return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+    function showToast(m) { var e = getEl('toast'); e.textContent = m; e.classList.add('show'); setTimeout(function() { e.classList.remove('show'); }, 2200); }
+    function formatDate(y, m, d) { return y + '-' + pad2(m) + '-' + pad2(d); }
+    function addDays(s, n) { var p = s.split('-').map(Number); var dt = new Date(p[0], p[1] - 1, p[2] + n); return formatDate(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()); }
+    function formatRangeLabel(s, dur) { return dur <= 1 ? s : s + ' 至 ' + addDays(s, dur - 1); }
+    function populateMonthSelect() {
+      var sel = getEl('evMonth'); sel.innerHTML = '';
+      var now = new Date();
+      for (var i = 0; i < 12; i++) {
+        var dt = new Date(now.getFullYear(), now.getMonth() + i, 1);
+        var opt = document.createElement('option');
+        opt.value = dt.getFullYear() + '-' + pad2(dt.getMonth() + 1);
+        opt.textContent = dt.getFullYear() + ' 年 ' + (dt.getMonth() + 1) + ' 月';
+        sel.appendChild(opt);
+      }
+    }
+    function stopVoteListener() { if (typeof unsubscribeVotes === 'function') { unsubscribeVotes(); unsubscribeVotes = null; } }
+    function showView(id) { ['viewCreate', 'viewAuth', 'viewEvent'].forEach(function(v) { getEl(v).classList.toggle('hidden', v !== id); }); }
+
+    async function saveEventRecord(ev) {
+      await ensureFirebase();
+      await withTimeout(fb.setDoc(fb.doc(db, 'events', ev.id), ev), 8000);
+      history.replaceState(null, '', '#id=' + ev.id);
+    }
+    async function loadEventFromHash() {
+      if (location.hash.indexOf('#id=') !== 0) return null;
+      await ensureFirebase();
+      var snap = await withTimeout(fb.getDoc(fb.doc(db, 'events', location.hash.slice(4))), 8000);
+      if (!snap.exists()) { showToast('找不到此活動'); return null; }
+      return snap.data();
+    }
+    function startVoteSync(eid) {
+      stopVoteListener();
+      if (!db || !fb) return;
+      unsubscribeVotes = fb.onSnapshot(fb.collection(db, 'events', eid, 'votes'), function(snap) {
+        currentVotes = snap.docs.map(function(d) { return d.data(); });
+        renderResults();
+      }, function(err) { showToast('同步失敗（' + (err.code || '權限不足') + '）'); });
+    }
+    async function saveVoteRecord(eid, name, picks) {
+      await ensureFirebase();
+      var vid = 'v_' + encodeURIComponent(name.toLowerCase());
+      await withTimeout(fb.setDoc(fb.doc(db, 'events', eid, 'votes', vid), { name: name, picks: picks.slice(), updatedAt: Date.now() }), 8000);
+    }
+
+    getEl('btnCreate').addEventListener('click', async function() {
+      var title = getEl('evTitle').value.trim(), note = getEl('evNote').value.trim();
+      var startMonth = getEl('evMonth').value, monthCount = Number(getEl('evMonthCount').value);
+      var duration = Number(getEl('evDuration').value), password = getEl('evPassword').value.trim();
+      if (!title) { getEl('createNotice').textContent = '請輸入活動名稱'; return; }
+      if (!startMonth) { getEl('createNotice').textContent = '請選擇起始月份'; return; }
+      if (!password) { getEl('createNotice').textContent = '請設定房間密碼'; return; }
+      getEl('createNotice').textContent = '';
+      var btn = getEl('btnCreate'); btn.disabled = true; btn.textContent = '建立中...';
+      try {
+        currentEvent = { id: Math.random().toString(36).slice(2, 10), title: title, note: note, startMonth: startMonth, monthCount: monthCount, duration: duration, password: password, createdAt: Date.now() };
+        await saveEventRecord(currentEvent);
+        openEventView();
+        showToast('活動已建立');
+      } catch (err) {
+        getEl('createNotice').textContent = '建立失敗：' + (err.code || err.message);
+      } finally { btn.disabled = false; btn.textContent = '建立活動'; }
+    });
+
+    function openAuthView() {
+      getEl('authTitle').textContent = currentEvent.title;
+      getEl('authMeta').textContent = currentEvent.note ? currentEvent.note + '。請輸入密碼以進入投票。' : '請輸入發起人提供的房間密碼以檢視月曆並投票。';
+      getEl('authDuration').textContent = currentEvent.duration + ' 日';
+      getEl('authPassword').value = ''; getEl('authNotice').textContent = '';
+      showView('viewAuth');
+    }
+    getEl('btnUnlock').addEventListener('click', function() {
+      if (getEl('authPassword').value.trim() !== currentEvent.password) { getEl('authNotice').textContent = '密碼不正確'; return; }
+      openEventView();
+    });
+    getEl('authPassword').addEventListener('keydown', function(e) { if (e.key === 'Enter') getEl('btnUnlock').click(); });
+
+    function openEventView() {
+      currentMonthOffset = 0; selectedDates = [];
+      getEl('eventTitleDisplay').textContent = currentEvent.title;
+      getEl('eventDurationDisplay').textContent = currentEvent.duration > 1 ? '連續 ' + currentEvent.duration + ' 日' : '單日活動';
+      getEl('eventNoteDisplay').textContent = currentEvent.note || '請於左側月曆點選有空日期。';
+      getEl('shareUrl').value = location.href; getEl('sharePass').value = currentEvent.password;
+      getEl('voteNotice').textContent = '';
+      renderCalendar(); renderSelectionList(); startVoteSync(currentEvent.id); showView('viewEvent');
+    }
+
+    function renderCalendar() {
+      var p = currentEvent.startMonth.split('-').map(Number);
+      var dt = new Date(p[0], p[1] - 1 + currentMonthOffset, 1);
+      var y = dt.getFullYear(), m = dt.getMonth() + 1;
+      getEl('calMonthLabel').textContent = y + ' 年 ' + m + ' 月';
+      getEl('btnPrevMonth').disabled = currentMonthOffset <= 0;
+      getEl('btnNextMonth').disabled = currentMonthOffset >= currentEvent.monthCount - 1;
+      var firstDay = new Date(y, m - 1, 1).getDay(), days = new Date(y, m, 0).getDate();
+      var rangeSet = {};
+      selectedDates.forEach(function(s) { for (var i = 0; i < currentEvent.duration; i++) rangeSet[addDays(s, i)] = true; });
+      var grid = getEl('calGrid'); grid.innerHTML = '';
+      for (var e = 0; e < firstDay; e++) { var em = document.createElement('div'); em.className = 'cal-day empty'; grid.appendChild(em); }
+      for (var d = 1; d <= days; d++) {
+        (function(dayNum) {
+          var ds = formatDate(y, m, dayNum), c = document.createElement('button');
+          c.type = 'button'; c.className = 'cal-day'; c.textContent = String(dayNum); c.setAttribute('aria-label', ds);
+          var r = selectedDates.indexOf(ds);
+          if (r !== -1) { c.classList.add('rank-' + (r + 1)); var b = document.createElement('span'); b.className = 'rank-badge'; b.textContent = String(r + 1); c.appendChild(b); }
+          else if (rangeSet[ds]) { c.classList.add('in-range'); }
+          c.addEventListener('click', function() { toggleDate(ds); });
+          grid.appendChild(c);
+        })(d);
+      }
+    }
+
+    function toggleDate(ds) {
+      var idx = selectedDates.indexOf(ds);
+      if (idx !== -1) selectedDates.splice(idx, 1);
+      else { if (selectedDates.length >= MAX_PICKS) { showToast('最多可選 ' + MAX_PICKS + ' 個志願'); return; } selectedDates.push(ds); }
+      renderCalendar(); renderSelectionList();
+    }
+
+    function renderSelectionList() {
+      var box = getEl('selectionItems');
+      if (!selectedDates.length) { box.innerHTML = '<p class="cell-body">請於上方月曆點選日期。</p>'; return; }
+      box.innerHTML = '';
+      selectedDates.forEach(function(ds, idx) {
+        var el = document.createElement('div'); el.className = 'selection-item';
+        var up = idx > 0 ? '<button type="button" class="text-btn" data-move="' + idx + '" data-dir="-1">上移</button>' : '';
+        var dn = idx < selectedDates.length - 1 ? '<button type="button" class="text-btn" data-move="' + idx + '" data-dir="1">下移</button>' : '';
+        el.innerHTML = '<div class="selection-left"><span class="rank-dot r' + (idx + 1) + '">' + (idx + 1) + '</span><span>' + escapeHtml(formatRangeLabel(ds, currentEvent.duration)) + '</span></div><div class="selection-actions">' + up + dn + '<button type="button" class="text-btn danger" data-remove="' + idx + '">移除</button></div>';
+        box.appendChild(el);
+      });
+      box.querySelectorAll('[data-move]').forEach(function(b) {
+        b.addEventListener('click', function() {
+          var i = Number(b.dataset.move), dir = Number(b.dataset.dir), t = selectedDates[i];
+          selectedDates[i] = selectedDates[i + dir]; selectedDates[i + dir] = t;
+          renderCalendar(); renderSelectionList();
+        });
+      });
+      box.querySelectorAll('[data-remove]').forEach(function(b) {
+        b.addEventListener('click', function() { selectedDates.splice(Number(b.dataset.remove), 1); renderCalendar(); renderSelectionList(); });
+      });
+    }
+
+    getEl('btnPrevMonth').addEventListener('click', function() { if (currentMonthOffset > 0) { currentMonthOffset--; renderCalendar(); } });
+    getEl('btnNextMonth').addEventListener('click', function() { if (currentMonthOffset < currentEvent.monthCount - 1) { currentMonthOffset++; renderCalendar(); } });
+
+    getEl('btnSubmitVote').addEventListener('click', async function() {
+      var name = getEl('voterName').value.trim();
+      if (!name) { getEl('voteNotice').textContent = '請先輸入你的名稱'; return; }
+      if (!selectedDates.length) { getEl('voteNotice').textContent = '請至少選擇 1 個日期'; return; }
+      getEl('voteNotice').textContent = '';
+      var btn = getEl('btnSubmitVote'); btn.disabled = true; btn.textContent = '提交中...';
+      try { await saveVoteRecord(currentEvent.id, name, selectedDates); showToast('已同步提交意願'); }
+      catch (err) { getEl('voteNotice').textContent = '提交失敗：' + (err.code || err.message); }
+      finally { btn.disabled = false; btn.textContent = '提交意願'; }
+    });
+
+    function renderResults() {
+      getEl('statParticipants').textContent = String(currentVotes.length);
+      var map = {};
+      currentVotes.forEach(function(v) {
+        (v.picks || []).forEach(function(ds, idx) {
+          if (!map[ds]) map[ds] = { date: ds, score: 0, voters: [] };
+          map[ds].score += WEIGHTS[idx] || 1;
+          map[ds].voters.push(v.name + ' (' + (idx + 1) + ')');
+        });
+      });
+      var ranked = Object.keys(map).map(function(k) { return map[k]; }).sort(function(a, b) { return b.score !== a.score ? b.score - a.score : b.voters.length - a.voters.length; });
+      if (ranked.length) { getEl('statBestDate').textContent = ranked[0].date; getEl('statBestSub').textContent = ranked[0].score + ' 分 · ' + ranked[0].voters.length + ' 人可出席'; }
+      else { getEl('statBestDate').textContent = '尚無資料'; getEl('statBestSub').textContent = '等待投票統計。'; }
+      var list = getEl('resultsList');
+      if (!ranked.length) { list.innerHTML = '<p class="cell-body">尚未有投票紀錄。</p>'; return; }
+      list.innerHTML = '';
+      ranked.forEach(function(it, idx) {
+        var d = document.createElement('div'); d.className = 'result-row' + (idx === 0 ? ' best' : '');
+        d.innerHTML = '<div class="result-top"><span class="result-date">' + escapeHtml(formatRangeLabel(it.date, currentEvent.duration)) + '</span><span class="result-score">' + it.score + ' 分 · ' + it.voters.length + ' 人</span></div><div class="result-voters">' + escapeHtml(it.voters.join('、')) + '</div><div class="btn-row"><button type="button" class="btn btn-outline btn-sm" data-gcal="' + escapeHtml(it.date) + '">Google 日曆</button><button type="button" class="btn btn-outline btn-sm" data-ics="' + escapeHtml(it.date) + '">下載 .ics</button></div>';
+        list.appendChild(d);
+      });
+      list.querySelectorAll('[data-gcal]').forEach(function(b) { b.addEventListener('click', function() { openGoogleCalendar(b.dataset.gcal); }); });
+      list.querySelectorAll('[data-ics]').forEach(function(b) { b.addEventListener('click', function() { downloadICS(b.dataset.ics); }); });
+    }
+
+    function openGoogleCalendar(s) {
+      var params = new URLSearchParams({ action: 'TEMPLATE', text: currentEvent.title, dates: s.replace(/-/g, '') + '/' + addDays(s, currentEvent.duration).replace(/-/g, ''), details: currentEvent.note || '' });
+      window.open('https://calendar.google.com/calendar/render?' + params.toString(), '_blank');
+    }
+    function downloadICS(s) {
+      var ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Align//Event//ZH', 'BEGIN:VEVENT', 'DTSTART;VALUE=DATE:' + s.replace(/-/g, ''), 'DTEND;VALUE=DATE:' + addDays(s, currentEvent.duration).replace(/-/g, ''), 'SUMMARY:' + currentEvent.title, 'DESCRIPTION:' + (currentEvent.note || ''), 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+      var blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' }), url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href = url; a.download = currentEvent.title + '.ics'; a.click(); URL.revokeObjectURL(url);
+    }
+    function copyInvite() {
+      navigator.clipboard.writeText(currentEvent.title + '\n連結：' + location.href + '\n密碼：' + currentEvent.password).then(function() { showToast('已複製邀請訊息'); });
+    }
+    getEl('btnCopyInvite').addEventListener('click', copyInvite);
+    getEl('btnCopyQuick').addEventListener('click', copyInvite);
+    function resetToHome() { stopVoteListener(); history.replaceState(null, '', location.pathname); currentEvent = null; currentVotes = []; showView('viewCreate'); }
+    getEl('btnNewEvent').addEventListener('click', resetToHome);
+    getEl('btnAuthNew').addEventListener('click', resetToHome);
+    getEl('brandHome').addEventListener('click', resetToHome);
+
+    (async function init() {
+      try {
+        populateMonthSelect();
+        if (location.hash.indexOf('#id=') === 0) {
+          var loaded = await loadEventFromHash();
+          if (loaded) { currentEvent = loaded; openAuthView(); return; }
+        }
+        showView('viewCreate');
+      } catch (err) { getEl('createNotice').textContent = '啟動錯誤：' + (err.code || err.message); }
+    })();
+  </script>
+</body>
+</html>
